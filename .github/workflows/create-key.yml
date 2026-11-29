@@ -1,0 +1,42 @@
+name: Create DHI Rail Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-key:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate permanent signing key
+        env:
+          KEY_PASSWORD: ${{ secrets.RAIL_KEY_PASSWORD }}
+        run: |
+          test -n "$KEY_PASSWORD" || exit 1
+
+          keytool -genkeypair \
+            -keystore deathhound-rail.jks \
+            -storetype PKCS12 \
+            -alias deathhoundrail \
+            -keyalg RSA \
+            -keysize 4096 \
+            -validity 36500 \
+            -storepass:env KEY_PASSWORD \
+            -keypass:env KEY_PASSWORD \
+            -dname "CN=DeathHound Industries, OU=Transport Division, O=DeathHound Industries, C=AU"
+
+      - name: Upload password-protected keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: DHI-Rail-Permanent-Key
+          path: deathhound-rail.jks
+          retention-days: 1
