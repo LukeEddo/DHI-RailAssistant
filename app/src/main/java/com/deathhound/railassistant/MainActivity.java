@@ -17,8 +17,8 @@ public class MainActivity extends Activity {
 
     FrameLayout root;
 
-    final String homeImage = "dhi_express_home.png";
-    final String eggImage = "fat_thumb_approved.png";
+    final String homeImage = "dhi_rail_home.png";
+final String eggImage = "fat-thumb-certified.png";
 
     final String transportUrl =
         "https://transportnsw.info/trip";
